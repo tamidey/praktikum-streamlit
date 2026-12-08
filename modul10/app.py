@@ -23,6 +23,13 @@ def rahasia(nama, bawaan=None):
         return st.secrets[nama]
     except (KeyError, FileNotFoundError):
         return bawaan
+# Penanda lingkungan
+lingkungan = rahasia("LINGKUNGAN")
+
+if lingkungan == "server":
+    st.success("MODE SERVER")
+else:
+    st.info("MODE LOKAL")
 
 
 def rupiah(angka):
