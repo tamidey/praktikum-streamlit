@@ -39,15 +39,25 @@ def siapkan(df):
 def muat_bawaan(path):
     return siapkan(pd.read_csv(path))
 
+# 2. Kode akses dengan dua peran
+kode_akses = rahasia("kode_akses", {})
 
-# 2. Kode akses (opsional): aktif hanya bila KODE_AKSES ada di secrets
-kode_benar = rahasia("KODE_AKSES")
-if kode_benar:
-    kode = st.sidebar.text_input("Kode akses", type="password")
-    if kode != kode_benar:
-        st.title("Dasbor Penjualan")
-        st.info("Masukkan kode akses pada sidebar untuk membuka dasbor.")
-        st.stop()
+if not kode_akses:
+    st.error("Pengaturan kode akses belum tersedia.")
+    st.stop()
+
+kode = st.sidebar.text_input("Kode akses", type="password")
+
+if kode == kode_akses.get("admin"):
+    peran = "admin"
+elif kode == kode_akses.get("tamu"):
+    peran = "tamu"
+else:
+    st.title("Dasbor Penjualan")
+    st.info("Masukkan kode akses yang benar pada sidebar.")
+    st.stop()
+
+st.sidebar.success(f"Peran: {peran}")
 
 # 3. Sumber data: berkas bawaan atau unggahan pengguna
 st.sidebar.header("Pengaturan")
@@ -110,10 +120,10 @@ with kanan:
 
 st.subheader("Data Terfilter")
 st.dataframe(hasil, hide_index=True)
-st.download_button(
-    "Unduh data terfilter (CSV)",
-    data=hasil.to_csv(index=False).encode("utf-8"),
-    file_name="penjualan_terfilter.csv",
-    mime="text/csv",
-)
-
+if peran == "admin":
+    st.download_button(
+        "Unduh data terfilter (CSV)",
+        data=hasil.to_csv(index=False).encode("utf-8"),
+        file_name="penjualan_terfilter.csv",
+        mime="text/csv",
+    )
